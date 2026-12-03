@@ -1,17 +1,49 @@
 #include <stdio.h>
 
 int main() {
-	int firstNum;
-	int secondNum;
+	float firstNum;
+	float secondNum;
+	char operator;
 
 	printf("Welcome to the Calculator!\n");
 
 	printf("Type first number: ");
-	scanf("%d", &firstNum);
+	scanf("%f", &firstNum);
+	printf("Type operator: ");
+	scanf(" %c", &operator);
 	printf("Type second number: ");
-	scanf("%d", &secondNum);
+	scanf("%f", &secondNum);
 
-	printf("%d + %d = %d", firstNum, secondNum, firstNum + secondNum);
+	switch (operator) {
+		case '+':
+			printf(
+				"%f %c %f = %f", 
+				firstNum, operator, secondNum, 
+				firstNum + secondNum
+			);
+			break;
+		case '-':
+			printf(
+				"%f %c %f = %f", 
+				firstNum, operator, secondNum, 
+				firstNum - secondNum
+			);
+			break;
+		case '/':
+			printf(
+				"%f %c %f = %f", 
+				firstNum, operator, secondNum, 
+				firstNum / secondNum
+			);
+			break;
+		case '*':
+			printf(
+				"%f %c %f = %f", 
+				firstNum, operator, secondNum, 
+				firstNum * secondNum
+			);
+			break;
+	}
 
 	return 0;
 }
