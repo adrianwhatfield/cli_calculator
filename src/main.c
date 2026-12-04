@@ -16,54 +16,51 @@ float secondNum;
 char operator;
 
 void parseInput() {
-	char query[20];
+	char query[100];
 	fgets(query, sizeof(query), stdin);
 
-	char * qPtr = strtok(query, " ");
-	int count = 0;
+	int operatorIndex = strcspn(query, "*+/-");
+	operator = query[operatorIndex];
 
-	// Main input processing loop
-	while(qPtr != NULL) {
-		if (count == 0) {firstNum = atof(qPtr);}
-		else if (count == 1) {operator = qPtr[0];}
-		else if (count == 2) {secondNum = atof(qPtr);}
-		count++;
+	char leftSide[50];
+	char rightSide[50];
+	int length = strlen(query);
 
-		qPtr = strtok(NULL, " ");
-	}
+	strncpy(leftSide, query, operatorIndex);
+	leftSide[operatorIndex] = '\0';
+	strncpy(rightSide, query + operatorIndex + 1, length);
+
+	firstNum = atof(leftSide);
+	secondNum = atof(rightSide);
 }
 
 int main() {
-	printf("Welcome to the Calculator!\n");
+	printf("Welcome to the Calculator!\n\n> ");
 
 	parseInput();
 
 	switch (operator) {
 		case '+':
 			printf(
-				"%f %c %f = %f\n", 
-				firstNum, operator, secondNum, 
+				"= %f\n", 
 				firstNum + secondNum
 			);
 			break;
 		case '-':
 			printf(
-				"%f %c %f = %f\n", 
-				firstNum, operator, secondNum, 
+				"= %f\n", 
 				firstNum - secondNum
 			);
 			break;
 		case '/':
 			printf(
-				"%f %c %f = %f\n", 
-				firstNum, operator, secondNum, 
+				"= %f\n", 
 				firstNum / secondNum
 			);
 			break;
 		case '*':
 			printf(
-				"%f %c %f = %f\n", 
-				firstNum, operator, secondNum, 
+				"= %f\n", 
 				firstNum * secondNum
 			);
 			break;
