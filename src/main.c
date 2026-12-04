@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
+#include "stack.h"
 
 // Program Flow:
 // ----------------------------------------------
@@ -11,60 +13,113 @@
 // 4. Output result
 // 5. Return to 2.
 
-float firstNum;
-float secondNum;
-char operator;
+int precedence(char op) {
+	switch (op) {
+		case '~':
+			return 3;
+		case '+':
+		case '-':
+			return 1;
+		case '*':
+		case '/':
+			return 2;
+		default:
+			return 0;
+	}
+}
 
 void parseInput() {
 	char query[100];
 	fgets(query, sizeof(query), stdin);
 
-	int operatorIndex = strcspn(query, "*+/-");
-	operator = query[operatorIndex];
+	char output[100][20];
+	int outputCount = 0;
 
-	char leftSide[50];
-	char rightSide[50];
-	int length = strlen(query);
+	Stack operatorStack;
+	initialize(&operatorStack);
 
-	strncpy(leftSide, query, operatorIndex);
-	leftSide[operatorIndex] = '\0';
-	strncpy(rightSide, query + operatorIndex + 1, length);
+	int expectOperand = 1;
 
-	firstNum = atof(leftSide);
-	secondNum = atof(rightSide);
+	for (size_t i = 0; i < strlen(query); ++i) {
+		// Push numbers to output
+		if (isdigit(query[i])) {
+			int j = 0;
+			while (isdigit(query[i])) {
+				output[outputCount][j] = query[i];
+				i++;
+				j++;
+			}
+			output[outputCount][j] = '\0';
+			outputCount++;
+			i--;
+			expectOperand = 0;
+		// Handle minuses
+		} else if (query[i] == '-') {
+			if (expectOperand) {
+				push(&operatorStack, '~');
+			} else {
+				while (!isEmpty(&operatorStack) &&
+					peek(&operatorStack) != '(' &&
+					precedence(peek(&operatorStack)) >= precedence('-')) {
+
+					output[outputCount][0] = pop(&operatorStack);
+					output[outputCount][1] = '\0';
+					outputCount++;
+				}
+				push(&operatorStack, '-');
+			}
+			expectOperand = 1;
+
+		// Push operators to stack
+		} else if (strchr("+/*", query[i])) {
+			while (!isEmpty(&operatorStack) &&
+				peek(&operatorStack) != '(' &&
+				precedence(peek(&operatorStack)) >= precedence(query[i])) {
+
+			output[outputCount][0] = pop(&operatorStack);
+			output[outputCount][1] = '\0';
+			outputCount++;
+			}
+			push(&operatorStack, query[i]);
+			expectOperand = 1;
+		// push open brackets to operatorStack
+		} else if (query[i] == '(') {
+			push(&operatorStack, query[i]);
+			expectOperand = 1;
+		// Until ( found, push operators to output
+		} else if (query[i] == ')') {
+			while (peek(&operatorStack) != '(') {
+				output[outputCount][0] = pop(&operatorStack);
+				output[outputCount][1] = '\0';
+				outputCount++;
+			}
+			pop(&operatorStack);
+			expectOperand = 0;
+		// Exit if 'q'
+		} else if (query[i] == 'q') {
+			exit(0);
+		// Reject unrecognised characters
+		} else if (isspace((unsigned char)query[i])) {
+			continue;
+		} else {
+			printf("Unrecognised character: %c", query[i]);
+			exit(1);
+		}
+	}
+
+	while (!isEmpty(&operatorStack)) {
+        output[outputCount][0] = pop(&operatorStack);
+		output[outputCount][1] = '\0';
+		outputCount++;
+    }
+
+	for (int j = 0; j < outputCount; j++) {
+    	printf("%s ", output[j]);
+	}
 }
 
 int main() {
 	printf("Welcome to the Calculator!\n\n> ");
 
 	parseInput();
-
-	switch (operator) {
-		case '+':
-			printf(
-				"= %f\n", 
-				firstNum + secondNum
-			);
-			break;
-		case '-':
-			printf(
-				"= %f\n", 
-				firstNum - secondNum
-			);
-			break;
-		case '/':
-			printf(
-				"= %f\n", 
-				firstNum / secondNum
-			);
-			break;
-		case '*':
-			printf(
-				"= %f\n", 
-				firstNum * secondNum
-			);
-			break;
-	}
-
-	return 0;
 }

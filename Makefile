@@ -1,5 +1,14 @@
-cli_calculator: src/main.c
-	gcc src/main.c -o cli_calculator
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c11
+
+TARGET = cli_calculator
+SOURCES = src/main.c src/stack.c
+HEADERS = src/stack.h
+
+$(TARGET): $(SOURCES) $(HEADERS)
+	$(CC) $(CFLAGS) -o $(TARGET) $(SOURCES)
 
 clean:
-	rm -f cli_calculator
+	rm -f $(TARGET)
+
+.PHONY: clean
