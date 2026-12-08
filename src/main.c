@@ -158,6 +158,11 @@ void evaluate() {
 		}
 	}
 	printf("= %f \n\n", peekNumber(&outputStack));
+
+	for (int i = 0; i < outputLength; i++) {
+		free(output[i]);
+		output[i] = NULL;
+	}
 }
 
 int main() {
