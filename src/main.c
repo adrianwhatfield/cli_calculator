@@ -28,11 +28,14 @@ int precedence(char op) {
 	}
 }
 
-void parseInput() {
+char** parseInput(int *outputLength) {
 	char query[100];
 	fgets(query, sizeof(query), stdin);
 
-	char output[100][20];
+	char **output = malloc(sizeof(10 * sizeof(char*)));
+	for (int i = 0; i < 10; i++) {
+		output[i] = malloc(200 * sizeof(char));
+	}
 	int outputCount = 0;
 
 	Stack operatorStack;
@@ -111,15 +114,19 @@ void parseInput() {
         output[outputCount][0] = pop(&operatorStack);
 		output[outputCount][1] = '\0';
 		outputCount++;
-    }
+        }
 
-	for (int j = 0; j < outputCount; j++) {
-    	printf("%s ", output[j]);
-	}
+	*outputLength = outputCount;
+	return output;
 }
 
 int main() {
 	printf("Welcome to the Calculator!\n\n> ");
+	
+	int outputLength;
+	char **output = parseInput(&outputLength);
 
-	parseInput();
+	for (int i = 0; i < outputLength; i++) {
+		printf("%s", output[i]);
+	}
 }
