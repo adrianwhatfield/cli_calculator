@@ -3,15 +3,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include "stack.h"
-
-// Program Flow:
-// ----------------------------------------------
-// 1. Print out intro
-// 2. Wait for input
-// 	a. If 'exit' or 'q' quit program
-// 3. Process firstNum, secondNum, operator
-// 4. Output result
-// 5. Return to 2.
+#include "numberStack.h"
 
 int precedence(char op) {
 	switch (op) {
@@ -32,7 +24,7 @@ char** parseInput(int *outputLength) {
 	char query[100];
 	fgets(query, sizeof(query), stdin);
 
-	char **output = malloc(sizeof(10 * sizeof(char*)));
+	char **output = malloc(10 * sizeof(char*));
 	for (int i = 0; i < 10; i++) {
 		output[i] = malloc(200 * sizeof(char));
 	}
@@ -125,8 +117,47 @@ int main() {
 	
 	int outputLength;
 	char **output = parseInput(&outputLength);
+	NumberStack outputStack;
+	initializeNumber(&outputStack);
 
 	for (int i = 0; i < outputLength; i++) {
-		printf("%s", output[i]);
+		if (isdigit((unsigned char)output[i][0])) {
+			pushNumber(&outputStack, atof(output[i]));
+		} else {
+			float firstNum;
+			float secondNum;
+			switch (output[i][0]) {
+				case '~': {
+					float num = popNumber(&outputStack);
+    				pushNumber(&outputStack, -num);
+					break;
+				}
+				case '+':
+					secondNum = popNumber(&outputStack);
+					firstNum = popNumber(&outputStack);
+					pushNumber(&outputStack, firstNum + secondNum);
+
+					break;
+				case '-':
+					secondNum = popNumber(&outputStack);
+					firstNum = popNumber(&outputStack);
+					pushNumber(&outputStack, firstNum - secondNum);
+
+					break;
+				case '*':
+					secondNum = popNumber(&outputStack);
+					firstNum = popNumber(&outputStack);
+					pushNumber(&outputStack, firstNum * secondNum);
+
+					break;
+				case '/':
+					secondNum = popNumber(&outputStack);
+					firstNum = popNumber(&outputStack);
+					pushNumber(&outputStack, firstNum / secondNum);
+
+					break;
+			}
+		}
 	}
+	printf("= %f", peekNumber(&outputStack));
 }
