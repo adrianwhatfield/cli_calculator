@@ -112,9 +112,7 @@ char** parseInput(int *outputLength) {
 	return output;
 }
 
-int main() {
-	printf("Welcome to the Calculator!\n\n> ");
-	
+void evaluate() {
 	int outputLength;
 	char **output = parseInput(&outputLength);
 	NumberStack outputStack;
@@ -159,5 +157,14 @@ int main() {
 			}
 		}
 	}
-	printf("= %f", peekNumber(&outputStack));
+	printf("= %f \n\n", peekNumber(&outputStack));
+}
+
+int main() {
+	printf("Welcome to the Calculator!\n\n");
+	while(true) {
+		printf("> ");
+		evaluate();
+	}
+	
 }
